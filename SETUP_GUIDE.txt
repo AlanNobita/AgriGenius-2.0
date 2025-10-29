@@ -1,0 +1,137 @@
+# AgriGenius 2.0 RAG System Setup Guide
+
+This guide will help you set up and run the AgriGenius 2.0 application with its Retrieval-Augmented Generation (RAG) system.
+
+## 1. System Requirements
+
+- Python 3.9+ installed
+- Windows, macOS, or Linux operating system
+- At least 4GB of RAM (8GB+ recommended)
+- Internet connection for initial setup
+
+## 2. Required Software
+
+- **Ollama**: The RAG system uses Ollama for text generation
+  - Download from: https://ollama.com/download
+  - Install and make sure it's running before starting the application
+
+## 3. Installation Steps
+
+### Step 1: Set up a Python virtual environment
+
+```
+# Navigate to the project directory
+cd AgriGenius-2.0-main
+
+# Create a virtual environment
+python -m venv venv
+
+# Activate the virtual environment
+# On Windows:
+venv\Scripts\activate
+# On macOS/Linux:
+source venv/bin/activate
+```
+
+### Step 2: Install dependencies
+
+```
+# Install required packages
+pip install -r requirements.txt
+
+# For Windows users, install FAISS separately
+pip install faiss-cpu
+```
+
+### Step 3: Set up environment variables
+
+Create a `.env` file in the project root with the following content:
+
+```
+SECRET_KEY=your_secret_key_here
+DATABASE_URL=sqlite:///farmgenius.db
+OLLAMA_MODEL=mistral
+RAG_CONFIDENCE_THRESHOLD=0.6
+RAG_MAX_CONTEXT_CHUNKS=5
+RAG_RESPONSE_TIMEOUT=2
+```
+
+You can generate a secret key using:
+```
+python generate_secret_key.py
+```
+
+### Step 4: Initialize the database
+
+```
+python init_db.py
+```
+
+### Step 5: Initialize the RAG system
+
+```
+python init_rag.py
+```
+
+## 4. Running the Application
+
+```
+# Make sure Ollama is running
+# Then start the Flask application
+python app.py
+```
+
+The application will be available at: http://localhost:5000
+
+To access the chatbot with RAG integration, go to: http://localhost:5000/chat
+
+## 5. Using the RAG System
+
+1. Open the chat interface at http://localhost:5000/chat
+2. Type your agricultural questions in the chat input
+3. The system will:
+   - Process your query
+   - Retrieve relevant information from the knowledge base
+   - Generate a response with citations to sources
+   - Display the response in the chat interface
+
+## 6. Troubleshooting
+
+### Common Issues:
+
+1. **"ModuleNotFoundError" when starting the application**
+   - Make sure you've activated the virtual environment
+   - Try reinstalling dependencies: `pip install -r requirements.txt`
+
+2. **"No module named 'faiss'"**
+   - For Windows: `pip install faiss-cpu`
+   - For Linux/macOS: `pip install faiss-cpu` or follow FAISS installation guide
+
+3. **Slow or timeout responses**
+   - Check if Ollama is running properly
+   - Increase the timeout in `.env`: `RAG_RESPONSE_TIMEOUT=5`
+   - Try a smaller model in `.env`: `OLLAMA_MODEL=mistral:7b`
+
+4. **"No contexts found" errors**
+   - Make sure you've run `python init_rag.py` to initialize the knowledge base
+   - Try asking questions related to agriculture, which is the system's domain
+
+5. **Database errors**
+   - Delete the existing database file and reinitialize: `python init_db.py`
+
+## 7. Customization
+
+You can customize the RAG system by modifying these parameters in the `.env` file:
+
+- `OLLAMA_MODEL`: Change the model used for generation
+- `RAG_CONFIDENCE_THRESHOLD`: Set the minimum confidence score (0.0-1.0)
+- `RAG_MAX_CONTEXT_CHUNKS`: Adjust how many document chunks are included
+- `RAG_RESPONSE_TIMEOUT`: Change the timeout for response generation
+
+## 8. Additional Resources
+
+- Ollama documentation: https://ollama.com/docs
+- Flask documentation: https://flask.palletsprojects.com/
+- RAG explanation: https://www.pinecone.io/learn/retrieval-augmented-generation/
+
+For more help, check the project documentation or contact support.
